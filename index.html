@@ -23,8 +23,6 @@
 <div id="output"></div>
 
 <script>
-
-
 function speed(input) {
     let data = input.trim().split(/\s+/).map(Number);
     let pos = 0;
@@ -34,40 +32,40 @@ function speed(input) {
 
     let roads = [];
 
-    for(let i = 0; i< M; i++){
-    const f = data[pos++];
-    const t = data[pos++];
-    const s = data[pos++];
-    roads.push([f, t, s]);
+    for (let i = 0; i < M; i++) {
+        const f = data[pos++];
+        const t = data[pos++];
+        const s = data[pos++];
+        roads.push([f, t, s]);
     }
 
-    roads.sort((a,b) => a[2] - b[2]);
+    roads.sort((a, b) => a[2] - b[2]);
 
     let bestDiff = Infinity;
     let bestL = 0;
     let bestR = 0;
 
-    for(let l = 0; l<roads.length; l++){
+    for (let l = 0; l < roads.length; l++) {
         let parent = Array(N);
         let components = N;
 
-        for(let i = 0; i < N; i++) parent[i] = i;
+        for (let i = 0; i < N; i++) parent[i] = i;
 
         function find(x) {
-            while(parent[x] !== x){
+            while (parent[x] !== x) {
                 parent[x] = parent[parent[x]];
                 x = parent[x];
             }
-            return x
+            return x;
         }
 
-        function unite(a,b) {
+        function unite(a, b) {
             a = find(a);
             b = find(b);
 
             if (a !== b) {
                 parent[b] = a;
-                components --;
+                components--;
             }
         }
 
@@ -83,11 +81,11 @@ function speed(input) {
                 }
                 break;
             }
-            
         }
     }
     return bestL + " " + bestR;
 }
+
 const input = `
 7 10 
 1 3 2
@@ -102,11 +100,67 @@ const input = `
 2 5 7
 `;
 
+const minMax = speed(input).split(" ");
 
-  // Дадени входни данни (можеш да ги смениш с всякакви други)
-  const N = 7; // брой населени места
-  const M = 10; // брой пътища
-  const roads = [
+const minSpeed = minMax[0];
+const maxSpeed = minMax[1];
+
+
+function drawGraph(N, roads, minSpeed, maxSpeed) {
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const nodeRadius = 20;
+    const angleStep = Math.PI * 2 / N;
+    const nodes = [];
+
+    for (let i = 0; i < N; i++) {
+        const x = 400 + Math.cos(angleStep * i) * 250;
+        const y = 300 + Math.sin(angleStep * i) * 250;
+        nodes.push({ x, y });
+        ctx.beginPath();
+        ctx.arc(x, y, nodeRadius, 0, Math.PI * 2);
+        ctx.fillStyle = 'blue';
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = 'white';
+        ctx.font = '24px Arial';
+        ctx.fillText(i + 1, x - 8, y + 8);  
+    }
+
+    ctx.lineWidth = 2;
+    roads.forEach(([f, t, speed]) => {
+        const startNode = nodes[f - 1];
+        const endNode = nodes[t - 1];
+
+        if (speed >= minSpeed && speed <= maxSpeed) {
+            let color;
+            if (speed <= 4) {color = 'green'; }
+            else if (speed <= 6) color = 'orange'; 
+            else color = 'red'; 
+
+            ctx.strokeStyle = color;
+
+            ctx.lineWidth = speed / 1.5; 
+
+            ctx.beginPath();
+            ctx.moveTo(startNode.x, startNode.y);
+            ctx.lineTo(endNode.x, endNode.y);
+            ctx.stroke();
+            
+            const midX = (startNode.x + endNode.x) / 2;
+            const midY = (startNode.y + endNode.y) / 2;
+            ctx.fillStyle = 'black';
+            ctx.font = '18px Arial';
+            ctx.fillText(speed, midX, midY);
+        }
+    });
+
+    document.getElementById('output').innerText = `Минимална скорост: ${minSpeed}, Максимална скорост: ${maxSpeed}`;
+}
+
+// Визуализиране на графа
+drawGraph(7, [
     [1, 3, 2],
     [4, 2, 8],
     [1, 2, 11],
@@ -117,64 +171,8 @@ const input = `
     [7, 6, 6],
     [5, 6, 3],
     [2, 5, 7]
-  ];
-  
-  const minMax = speed(input).split(" ");
-  // Изчисляване на минималната и максималната разрешена скорост
-  const minSpeed = minMax[0];
-  const maxSpeed = minMax[1];
+], minSpeed, maxSpeed);
 
-  // Функция за рисуване на графа
-  function drawGraph(N, roads, minSpeed, maxSpeed) {
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-
-    // Чертайте възлите (населените места)
-    const nodeRadius = 20;
-    const angleStep = Math.PI * 2 / N;
-    const nodes = [];
-
-    for (let i = 0; i < N; i++) {
-      const x = 400 + Math.cos(angleStep * i) * 250;
-      const y = 300 + Math.sin(angleStep * i) * 250;
-      nodes.push({ x, y });
-      ctx.beginPath();
-      ctx.arc(x, y, nodeRadius, 0, Math.PI * 2);
-      ctx.fillStyle = 'blue';
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = 'white';
-      ctx.font = '24px Arial';
-      ctx.fillText(i + 1, x - 8, y + 8);  // Номера на населените места
-    }
-
-    // Чертаем ръбовете (пътищата)
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = 'gray';
-    roads.forEach(([f, t, speed]) => {
-      if (speed >= minSpeed && speed <= maxSpeed) {
-        const startNode = nodes[f - 1];
-        const endNode = nodes[t - 1];
-        ctx.beginPath();
-        ctx.moveTo(startNode.x, startNode.y);
-        ctx.lineTo(endNode.x, endNode.y);
-        ctx.stroke();
-        
-        // Поставяме текст за скоростта
-        const midX = (startNode.x + endNode.x) / 2;
-        const midY = (startNode.y + endNode.y) / 2;
-        ctx.fillStyle = 'black';
-        ctx.font = '18px Arial';
-        ctx.fillText(speed, midX, midY);
-      }
-    });
-
-    // Показваме резултата за минималната и максималната скорост
-    document.getElementById('output').innerText = `Минимална скорост: ${minSpeed}, Максимална скорост: ${maxSpeed}`;
-  }
-
-  // Визуализиране на графа
-  drawGraph(N, roads, minSpeed, maxSpeed);
 </script>
 
 </body>
